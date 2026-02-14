@@ -1,0 +1,209 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Happy Valentine 💗</title>
+
+<style>
+body{
+    margin:0;
+    background:#ff8fb1;
+    font-family:'Georgia', serif;
+    overflow:hidden;
+}
+
+/* FLIPBOOK */
+#bookContainer{
+    width:100%;
+    height:100vh;
+    display:flex;
+    justify-content:center;
+    align-items:center;
+}
+
+.book{
+    width:500px;
+    height:300px;
+    perspective:1500px;
+    position:relative;
+}
+
+.page{
+    width:100%;
+    height:100%;
+    background:#ffc1d6;
+    position:absolute;
+    display:flex;
+    justify-content:center;
+    align-items:center;
+    text-align:center;
+    padding:40px;
+    box-sizing:border-box;
+    font-size:20px;
+    border-radius:10px;
+    box-shadow:0 10px 20px rgba(0,0,0,0.2);
+    transform-origin:left;
+    transition:transform 1s;
+    backface-visibility:hidden;
+    color:#ff4f94; /* TEXT PINK */
+    font-weight:bold;
+}
+
+.flipped{
+    transform:rotateY(-180deg);
+}
+
+/* PUZZLE */
+#puzzleSection{
+    display:none;
+    width:100%;
+    height:100vh;
+    background:#ff8fb1;
+    justify-content:center;
+    align-items:center;
+    flex-direction:column;
+}
+
+#puzzle{
+    width:400px;
+    height:400px;
+    display:grid;
+    grid-template-columns:repeat(2,1fr);
+    grid-template-rows:repeat(2,1fr);
+    gap:3px;
+}
+
+.tile{
+    background-size:400px 400px;
+    cursor:pointer;
+    border-radius:10px;
+}
+
+#musicSection{
+    display:none;
+    margin-top:20px;
+    text-align:center;
+    color:white;
+    font-size:18px;
+}
+</style>
+</head>
+
+<body>
+
+<div id="bookContainer">
+    <div class="book" id="book"></div>
+</div>
+
+<div id="puzzleSection">
+    <h2 style="color:white;">Solve this first 💗</h2>
+    <div id="puzzle"></div>
+
+    <div id="musicSection">
+        <p><b>Play to listen to Ibel singing 💗</b></p>
+        <audio controls>
+            <source src="elvis1.mp3" type="audio/mp3">
+        </audio>
+    </div>
+</div>
+
+<script>
+
+const lines = [
+"hawo babyy",
+"its our first valentine together",
+"tapi gada status sih wkwkwk",
+"with you im the happiest",
+"thank you for always be there for me sayangg",
+"ni abis ini pesan kesan kok gak lama wkwkwkwk",
+"ibel tau bby banyak struggle dan bby terus nyoba buat put things together",
+"dan ibel tau bby orang yang paling fight through semua yang didepannya, my strongest and coolest person ever.",
+"dan ibel tau bby sayang ibel,",
+"bby enough buat ibel. i feel loved.",
+"makasi udah sayang sama ibel, makasi udah datang ke hidup ibel",
+"wopyu"
+];
+
+const book = document.getElementById("book");
+
+lines.forEach((text,i)=>{
+    const page = document.createElement("div");
+    page.className="page";
+    page.style.zIndex=lines.length-i;
+    page.innerText=text;
+    book.appendChild(page);
+});
+
+let current=0;
+document.addEventListener("click",()=>{
+    const pages=document.querySelectorAll(".page");
+    if(current<pages.length){
+        pages[current].classList.add("flipped");
+        current++;
+    }else{
+        document.getElementById("bookContainer").style.display="none";
+        startPuzzle();
+    }
+});
+
+/* PUZZLE 2x2 */
+
+function startPuzzle(){
+    document.getElementById("puzzleSection").style.display="flex";
+
+    const puzzle=document.getElementById("puzzle");
+    puzzle.innerHTML="";
+
+    let order=[0,1,2,3];
+    order.sort(()=>Math.random()-0.5);
+
+    order.forEach(num=>{
+        const tile=document.createElement("div");
+        tile.className="tile";
+        tile.dataset.correct=num;
+        tile.style.backgroundImage="url('ibel1.png')";
+        tile.style.backgroundPosition=
+            (num%2)*-200+"px "+
+            Math.floor(num/2)*-200+"px";
+        puzzle.appendChild(tile);
+    });
+
+    let first=null;
+    puzzle.addEventListener("click",(e)=>{
+        if(!e.target.classList.contains("tile")) return;
+
+        if(!first){
+            first=e.target;
+            first.style.opacity="0.6";
+        }else{
+            let temp=first.style.backgroundPosition;
+            first.style.backgroundPosition=e.target.style.backgroundPosition;
+            e.target.style.backgroundPosition=temp;
+            first.style.opacity="1";
+            first=null;
+            checkWin();
+        }
+    });
+}
+
+function checkWin(){
+    const tiles=document.querySelectorAll(".tile");
+    let win=true;
+
+    tiles.forEach((tile,i)=>{
+        let correctX=(i%2)*-200+"px";
+        let correctY=Math.floor(i/2)*-200+"px";
+        if(tile.style.backgroundPosition!==correctX+" "+correctY){
+            win=false;
+        }
+    });
+
+    if(win){
+        document.getElementById("musicSection").style.display="block";
+    }
+}
+
+</script>
+
+</body>
+</html>
